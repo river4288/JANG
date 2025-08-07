@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>덧셈과 뺄셈 연습 (수정 기회)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f7f9;
+        }
+        .container {
+            text-align: center;
+            background-color: white;
+            padding: 2rem 3rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+        }
+        #problem {
+            font-size: 2.5rem;
+            margin: 1.5rem 0;
+            color: #34495e;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 120px;
+            padding: 0.8rem;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            transition: border-color 0.3s;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .buttons {
+            margin-top: 1rem;
+        }
+        button {
+            padding: 0.8rem 1.5rem;
+            font-size: 1.2rem;
+            margin: 0.5rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        #checkBtn {
+            background-color: #2980b9;
+        }
+        #checkBtn:hover {
+            background-color: #3498db;
+        }
+        #newProblemBtn {
+            background-color: #27ae60;
+        }
+        #newProblemBtn:hover {
+            background-color: #2ecc71;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        #result {
+            font-size: 1.3rem;
+            margin-top: 1.5rem;
+            font-weight: bold;
+            height: 30px; /* 공간을 미리 확보하여 레이아웃이 밀리는 현상 방지 */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>도전! 덧셈 뺄셈 왕</h1>
+        <div id="problem"></div>
+        <input type="number" id="answer" placeholder="정답">
+        <div class="buttons">
+            <button id="checkBtn" onclick="checkAnswer()">정답 확인</button>
+            <button id="newProblemBtn" onclick="newProblem()">새로운 문제</button>
+        </div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        let num1, num2, operator, correctAnswer;
+
+        // 필요한 HTML 요소들을 미리 변수에 저장
+        const problemEl = document.getElementById('problem');
+        const answerEl = document.getElementById('answer');
+        const resultEl = document.getElementById('result');
+        const checkBtn = document.getElementById('checkBtn');
+
+        // 0부터 10까지의 무작위 정수를 생성하는 함수
+        function generateRandomNumber() {
+            return Math.floor(Math.random() * 11);
+        }
+
+        // 새로운 문제를 생성하는 함수
+        function newProblem() {
+            num1 = generateRandomNumber();
+            num2 = generateRandomNumber();
+            // 50% 확률로 덧셈 또는 뺄셈 선택
+            operator = Math.random() < 0.5 ? '+' : '-';
+
+            // 뺄셈일 경우, 결과가 음수가 되지 않도록 큰 수에서 작은 수를 빼도록 조정
+            if (operator === '-' && num1 < num2) {
+                [num1, num2] = [num2, num1]; // 두 숫자를 맞바꾸기
+            }
+
+            // 정답 계산
+            correctAnswer = (operator === '+') ? num1 + num2 : num1 - num2;
+
+            // 화면에 문제 표시
+            problemEl.innerText = `${num1} ${operator} ${num2} = ?`;
+            
+            // 이전 문제의 결과 초기화
+            resultEl.innerText = '';
+            answerEl.value = '';
+
+            // 입력 필드와 정답 확인 버튼을 활성화
+            answerEl.disabled = false;
+            checkBtn.disabled = false;
+            
+            // 입력 필드에 자동으로 포커스
+            answerEl.focus();
+        }
+
+        // 정답을 확인하는 함수
+        function checkAnswer() {
+            const userAnswer = parseInt(answerEl.value);
+            
+            // 숫자를 입력하지 않은 경우
+            if (isNaN(userAnswer)) {
+                resultEl.innerText = '숫자를 입력해주세요.';
+                resultEl.style.color = '#e67e22'; // 주황색
+                return;
+            }
+
+            // 정답을 맞혔을 경우
+            if (userAnswer === correctAnswer) {
+                resultEl.innerText = '정답입니다! 참 잘했어요!';
+                resultEl.style.color = '#27ae60'; // 초록색
+                // 더 이상 수정할 수 없도록 입력 필드와 확인 버튼을 비활성화
+                answerEl.disabled = true;
+                checkBtn.disabled = true;
+            } else { // 틀렸을 경우
+                resultEl.innerText = '틀렸습니다. 다시 시도해보세요!';
+                resultEl.style.color = '#c0392b'; // 빨간색
+                // 사용자가 다시 입력하기 편하도록 입력 필드를 비움
+                answerEl.value = '';
+                answerEl.focus();
+            }
+        }
+
+        // Enter 키를 눌러도 정답 확인이 가능하도록 이벤트 리스너 추가
+        answerEl.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                // 정답 확인 버튼이 활성화 상태일 때만 Enter 키로 제출 가능
+                if (!checkBtn.disabled) {
+                    checkAnswer();
+                }
+            }
+        });
+
+        // 웹 페이지가 처음 로드될 때 새로운 문제를 출제
+        window.onload = newProblem;
+    </script>
+
+</body>
+</html>
